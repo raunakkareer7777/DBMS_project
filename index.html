@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcoTrack — Community Waste Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+  <!-- Sidebar Nav -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">♻</span>
+      <span class="logo-text">EcoTrack</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-btn active" data-page="dashboard">
+        <span class="nav-icon">◈</span> Dashboard
+      </button>
+      <button class="nav-btn" data-page="households">
+        <span class="nav-icon">⌂</span> Households
+      </button>
+      <button class="nav-btn" data-page="collectors">
+        <span class="nav-icon">◉</span> Collectors
+      </button>
+      <button class="nav-btn" data-page="waste-types">
+        <span class="nav-icon">◆</span> Waste Types
+      </button>
+      <button class="nav-btn" data-page="records">
+        <span class="nav-icon">▤</span> Collection Records
+      </button>
+      <button class="nav-btn" data-page="recycling">
+        <span class="nav-icon">⬡</span> Recycling Centers
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="db-status" id="db-status">
+        <span class="dot"></span> Connecting…
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile top bar -->
+  <header class="topbar">
+    <button class="hamburger" id="hamburger">☰</button>
+    <span class="topbar-title">EcoTrack</span>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main" id="main">
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Live overview of waste management operations</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card" style="--accent:#4ade80">
+          <div class="stat-label">Households</div>
+          <div class="stat-value" id="stat-households">—</div>
+          <div class="stat-sub">Registered units</div>
+        </div>
+        <div class="stat-card" style="--accent:#60a5fa">
+          <div class="stat-label">Collectors</div>
+          <div class="stat-value" id="stat-collectors">—</div>
+          <div class="stat-sub">Active workers</div>
+        </div>
+        <div class="stat-card" style="--accent:#f9a03f">
+          <div class="stat-label">Collections Today</div>
+          <div class="stat-value" id="stat-collections">—</div>
+          <div class="stat-sub">Records logged</div>
+        </div>
+        <div class="stat-card" style="--accent:#c084fc">
+          <div class="stat-label">Total Quantity</div>
+          <div class="stat-value" id="stat-quantity">—</div>
+          <div class="stat-sub">Units collected</div>
+        </div>
+      </div>
+
+      <div class="section-grid">
+        <div class="card">
+          <h2 class="card-title">Collection Summary by Household</h2>
+          <div class="table-wrap">
+            <table id="tbl-summary">
+              <thead><tr><th>Household ID</th><th>Total Collected</th></tr></thead>
+              <tbody><tr><td colspan="2" class="loading">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Waste Type Breakdown</h2>
+          <div class="chart-area" id="chart-waste"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOUSEHOLDS -->
+    <section class="page" id="page-households">
+      <div class="page-header">
+        <h1>Households</h1>
+        <p>Manage registered households and zones</p>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Add Household</h2>
+        <div class="form-row">
+          <input type="number" id="hh-id" placeholder="Household ID" />
+          <input type="text" id="hh-addr" placeholder="Address" />
+          <input type="text" id="hh-zone" placeholder="Zone" />
+          <button class="btn-primary" onclick="addHousehold()">Add</button>
+        </div>
+        <p class="form-msg" id="hh-msg"></p>
+      </div>
+      <div class="card">
+        <h2 class="card-title">All Households</h2>
+        <div class="table-wrap">
+          <table id="tbl-households">
+            <thead><tr><th>ID</th><th>Address</th><th>Zone</th><th>Action</th></tr></thead>
+            <tbody><tr><td colspan="4" class="loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLECTORS -->
+    <section class="page" id="page-collectors">
+      <div class="page-header">
+        <h1>Waste Collectors</h1>
+        <p>Manage collector profiles and contacts</p>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Add Collector</h2>
+        <div class="form-row">
+          <input type="number" id="col-id" placeholder="Collector ID" />
+          <input type="text" id="col-name" placeholder="Name" />
+          <input type="text" id="col-contact" placeholder="Contact No." />
+          <button class="btn-primary" onclick="addCollector()">Add</button>
+        </div>
+        <p class="form-msg" id="col-msg"></p>
+      </div>
+      <div class="card">
+        <h2 class="card-title">All Collectors</h2>
+        <div class="table-wrap">
+          <table id="tbl-collectors">
+            <thead><tr><th>ID</th><th>Name</th><th>Contact</th><th>Action</th></tr></thead>
+            <tbody><tr><td colspan="4" class="loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WASTE TYPES -->
+    <section class="page" id="page-waste-types">
+      <div class="page-header">
+        <h1>Waste Types</h1>
+        <p>Categorize waste for better recycling</p>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Add Waste Type</h2>
+        <div class="form-row">
+          <input type="number" id="wt-id" placeholder="Type ID" />
+          <input type="text" id="wt-cat" placeholder="Category (e.g. Organic)" />
+          <button class="btn-primary" onclick="addWasteType()">Add</button>
+        </div>
+        <p class="form-msg" id="wt-msg"></p>
+      </div>
+      <div class="card">
+        <h2 class="card-title">All Waste Types</h2>
+        <div class="table-wrap">
+          <table id="tbl-waste-types">
+            <thead><tr><th>ID</th><th>Category</th><th>Action</th></tr></thead>
+            <tbody><tr><td colspan="3" class="loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLLECTION RECORDS -->
+    <section class="page" id="page-records">
+      <div class="page-header">
+        <h1>Collection Records</h1>
+        <p>Log daily waste collection events</p>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Add Record</h2>
+        <div class="form-row">
+          <input type="number" id="rec-id" placeholder="Record ID" />
+          <input type="number" id="rec-hh" placeholder="Household ID" />
+          <input type="number" id="rec-col" placeholder="Collector ID" />
+          <input type="number" id="rec-type" placeholder="Type ID" />
+          <input type="date" id="rec-date" />
+          <input type="number" id="rec-qty" placeholder="Quantity" />
+          <button class="btn-primary" onclick="addRecord()">Log</button>
+        </div>
+        <p class="form-msg" id="rec-msg"></p>
+      </div>
+      <div class="card">
+        <h2 class="card-title">All Records</h2>
+        <div class="table-wrap">
+          <table id="tbl-records">
+            <thead><tr><th>ID</th><th>Household</th><th>Collector</th><th>Type</th><th>Date</th><th>Qty</th><th>Action</th></tr></thead>
+            <tbody><tr><td colspan="7" class="loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECYCLING CENTERS -->
+    <section class="page" id="page-recycling">
+      <div class="page-header">
+        <h1>Recycling Centers</h1>
+        <p>Track center locations and capacities</p>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Add Center</h2>
+        <div class="form-row">
+          <input type="number" id="rc-id" placeholder="Center ID" />
+          <input type="text" id="rc-loc" placeholder="Location" />
+          <input type="number" id="rc-cap" placeholder="Capacity" />
+          <button class="btn-primary" onclick="addRecyclingCenter()">Add</button>
+        </div>
+        <p class="form-msg" id="rc-msg"></p>
+      </div>
+      <div class="card">
+        <h2 class="card-title">All Centers</h2>
+        <div class="table-wrap">
+          <table id="tbl-recycling">
+            <thead><tr><th>ID</th><th>Location</th><th>Capacity</th><th>Action</th></tr></thead>
+            <tbody><tr><td colspan="4" class="loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
